@@ -19,6 +19,7 @@
         { "path": "<PRODUCTS>/delivery-app.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
       ],
     },
+    { "path": "README.md", "target-membership": [ "delivery-app/resources" ] },
   ],
   "targets": [
     {

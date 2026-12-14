@@ -26,10 +26,9 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Tab order matches swipe direction: swipe left → Delivered (left tab),
-                // swipe right → Couldn't deliver (right tab). Pending sits in the middle.
+                // Tab order: Couldn't deliver | Pending | Delivered.
                 Picker("Status", selection: $filter) {
-                    ForEach([OrderStatus.delivered, .pending, .failed]) { status in
+                    ForEach([OrderStatus.failed, .pending, .delivered]) { status in
                         Text(status.rawValue).tag(status)
                     }
                 }
@@ -47,38 +46,37 @@ struct ContentView: View {
                                     orderToDelete = order
                                 }
                             }
-                            // Swiping left moves an order one tab to the left;
-                            // swiping right moves it one tab to the right.
-                            .swipeActions(edge: .trailing) {   // swipe left
-                                switch order.status {
-                                case .pending:
+                            // Swipe right (big): Delivered. On the Delivered tab it moves back to Pending.
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                if order.status == .delivered {
+                                    Button { order.status = .pending } label: {
+                                        Label("Pending", systemImage: "arrow.uturn.backward")
+                                    }
+                                    .tint(.blue)
+                                } else {
                                     Button { order.status = .delivered } label: {
                                         Label("Delivered", systemImage: "checkmark")
                                     }
                                     .tint(.green)
-                                case .failed:
+                                }
+                            }
+                            // Swipe left: a small swipe shows both buttons (Couldn't deliver, Delete);
+                            // a big swipe all the way triggers Delete (it still asks to confirm).
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button { orderToDelete = order } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                .tint(.red)
+                                if order.status == .failed {
                                     Button { order.status = .pending } label: {
                                         Label("Pending", systemImage: "arrow.uturn.backward")
                                     }
                                     .tint(.blue)
-                                case .delivered:
-                                    EmptyView()
-                                }
-                            }
-                            .swipeActions(edge: .leading) {    // swipe right
-                                switch order.status {
-                                case .pending:
+                                } else {
                                     Button { order.status = .failed } label: {
                                         Label("Couldn't deliver", systemImage: "xmark")
                                     }
                                     .tint(.orange)
-                                case .delivered:
-                                    Button { order.status = .pending } label: {
-                                        Label("Pending", systemImage: "arrow.uturn.backward")
-                                    }
-                                    .tint(.blue)
-                                case .failed:
-                                    EmptyView()
                                 }
                             }
                     }
