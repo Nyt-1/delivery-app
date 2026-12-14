@@ -98,6 +98,7 @@ Siri dials the phone number of stop 1, the next pending order in the route
 (`Order.route(from:)` in `Order.swift`). It replies by voice if there are no
 pending orders or the order has no phone number. iOS shows its normal call
 prompt. No setup is needed; the phrase works once the app is installed.
+Tested on a real phone and working.
 
 ### Sample data
 
@@ -126,7 +127,7 @@ can't place calls.
   install on phones running anything older than 27.2 until this is lowered. The
   code only uses iOS 17-safe APIs (newer ones are behind `#available`).
 - Not yet tested on a real phone: camera scanning, drag-to-reorder, the Apple
-  Maps handoff, live-location directions, and Siri calling.
+  Maps handoff, and live-location directions.
 - Addresses typed without a city/ZIP geocode to Apple's best guess, which may be
   far away.
 
@@ -134,7 +135,7 @@ can't place calls.
 
 1. Lower the iOS deployment target to 17.0 and confirm it still builds.
 2. Test on a phone (camera scanning, drag-to-reorder, Apple Maps handoff,
-   directions, Siri calling).
+   directions).
 3. Switch the route start from the preset address to live location
    (`RouteStart.usePresetAddress = false`), or let the driver set a start address.
 4. Bias address lookups toward the restaurant's area for addresses with no city.
@@ -153,9 +154,6 @@ can't place calls.
   address is a public landmark (the Art Institute of Chicago).
 - Never commit real tickets, scans, screenshots with customer info, or exported
   order data.
-- No personal names in the project. The bundle ID is generic
-  (`com.deliverydriver.app`). You may need your own unique ID for signing on a
-  real phone.
 - Commits use GitHub's private no-reply email. The earliest commits still carry
   an older address; removing it would mean rewriting history.
 - `xcuserdata/`, `.DS_Store`, `DerivedData/`, and `build/` are git-ignored.
@@ -172,7 +170,8 @@ can't place calls.
 - Removed "Delete all [tab] orders".
 - Added the Siri "Call my next customer" intent.
 - Moved `Order.route(from:)` into `Order.swift`.
-- Bundle ID made generic; git email switched to the no-reply address.
+- Git email switched to the no-reply address. (The bundle ID was briefly changed
+  to a generic one, which broke signing, so it's back to the original.)
 
 ### 2026-11-29
 
