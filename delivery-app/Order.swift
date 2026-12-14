@@ -61,3 +61,20 @@ final class Order {
         self.createdAt = createdAt
     }
 }
+
+extension Order {
+    /// Pending orders in the driver's saved route order. Stops that haven't been
+    /// placed yet go at the end, oldest first.
+    static func route(from orders: [Order]) -> [Order] {
+        orders
+            .filter { $0.status == .pending }
+            .sorted {
+                switch ($0.routeIndex, $1.routeIndex) {
+                case let (a?, b?) where a != b: return a < b
+                case (_?, nil): return true
+                case (nil, _?): return false
+                default: return $0.createdAt < $1.createdAt
+                }
+            }
+    }
+}

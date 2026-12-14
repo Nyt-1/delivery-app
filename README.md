@@ -1,8 +1,12 @@
 # Delivery App
 
 Native iOS app (Swift, SwiftUI, SwiftData, iOS 17+) for local family-restaurant
-delivery drivers. Public repo: never commit keys or real customer data — use fake
+delivery drivers. 
+
+Public repo: never commit keys or real customer data — use fake
 data only (e.g. phone numbers like 555-0101).
+
+Claude was used in this project and assisted with code development
 
 ## Done
 
@@ -11,18 +15,24 @@ data only (e.g. phone numbers like 555-0101).
   (pending/delivered/couldn't deliver), created date. Stored with SwiftData.
 - **App entry** (`MyApp.swift`): `.modelContainer(for: Order.self)`.
 - **Order list** (`ContentView.swift`): segmented filter with tabs in the order
-  Delivered | Pending | Couldn't deliver (Pending in the middle), newest first,
+  Couldn't deliver | Pending | Delivered (Pending in the middle), newest first,
   empty-state message.
-- **Swipe actions follow the tab layout**: swiping moves an order one tab in the
-  direction you swipe.
-  - Pending: swipe left → Delivered, swipe right → Couldn't deliver.
-  - Delivered: swipe right → back to Pending.
-  - Couldn't deliver: swipe left → back to Pending.
+- **Swipe actions**:
+  - Swipe right (a big swipe works) → **Delivered**. On the Delivered tab it
+    moves the order back to Pending.
+  - Swipe left → shows two buttons: **Couldn't deliver** (orange) and **Delete**
+    (red). On the Couldn't deliver tab the orange button is **Pending** instead.
+  - A big swipe left triggers Delete, which still asks to confirm first.
 - **Add/edit form** (`OrderFormView.swift`): tap **+** to add, tap a row to edit.
-- **Delete** (always asks to confirm; deliberately not a swipe):
+- **Delete** (always asks to confirm):
+  - Swipe left → Delete (or a big swipe left).
   - Long-press an order → Delete.
   - Open an order → red "Delete Order" button at the bottom.
-  - ⋯ menu → "Delete all [tab] orders" clears only the tab you're on.
+- **Siri: call next customer** (`CallCustomerIntent.swift`): say "Call my next
+  customer in Delivery App" and Siri dials the phone number of stop 1 (the next
+  pending order in the route). Replies by voice if there are no pending orders or
+  the order has no phone number. iOS shows its normal call prompt. Not yet tested
+  on a real phone (the simulator can't place calls).
 - **Ticket scanning** (step 2): scan button (document icon, top-right, next to +).
   - `TicketScannerView.swift`: Apple's VisionKit document scanner (auto-crop,
     multi-page).
@@ -108,7 +118,7 @@ data only (e.g. phone numbers like 555-0101).
 ## Next (pick up here)
 
 1. Lower the iOS deployment target to 17.0 and confirm it still builds.
-2. Test on a phone (see the checklist in each step above).
+2. Test on a phone (see the checklist in each step above), including Siri calling.
 3. Switch the route start from the preset address to live location
    (`RouteStart.usePresetAddress = false`), or let the driver set a start address.
 4. Bias address lookups toward the restaurant's area for addresses with no city.
@@ -157,8 +167,17 @@ data only (e.g. phone numbers like 555-0101).
   Open choices for the owner: the first name in the bundle ID
   (`com.nicole.deliverydriver42`), and the personal email on commits (GitHub's
   private no-reply email can hide it going forward).
-- **Git:** today's work is uncommitted on purpose — the owner is writing the
-  commit messages and making the commits. Nothing was pushed.
+- **Git:** the owner writes the commit messages and makes all commits. Claude
+  never commits or pushes.
+
+### 2026-12-14
+
+- **Order list:** new swipes (right = Delivered; left = Couldn't deliver +
+  Delete, big swipe left = Delete with confirmation). Tabs reordered to
+  Couldn't deliver | Pending | Delivered.
+- **Siri:** "Call my next customer" intent added (`CallCustomerIntent.swift`).
+- **Cleanup:** `Order.route(from:)` moved from `MapTabView.swift` into
+  `Order.swift`.
 
 ## Build tip
 

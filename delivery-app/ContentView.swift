@@ -17,7 +17,6 @@ struct ContentView: View {
 
     // Deleting
     @State private var orderToDelete: Order?
-    @State private var confirmingDeleteAll = false
 
     private var filteredOrders: [Order] {
         orders.filter { $0.status == filter }
@@ -93,12 +92,6 @@ struct ContentView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
                         Button("Add sample order", systemImage: "plus.square.on.square", action: addSample)
-                        Divider()
-                        Button("Delete all \(filter.rawValue.lowercased()) orders",
-                               systemImage: "trash", role: .destructive) {
-                            confirmingDeleteAll = true
-                        }
-                        .disabled(filteredOrders.isEmpty)
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -122,15 +115,6 @@ struct ContentView: View {
                 Button("Delete", role: .destructive) { context.delete(order) }
             } message: { order in
                 Text("\(order.customerName.isEmpty ? "This order" : order.customerName) will be removed. This can't be undone.")
-            }
-            .confirmationDialog("Delete all \(filteredOrders.count) \(filter.rawValue.lowercased()) orders?",
-                                isPresented: $confirmingDeleteAll,
-                                titleVisibility: .visible) {
-                Button("Delete \(filteredOrders.count) orders", role: .destructive) {
-                    for order in filteredOrders { context.delete(order) }
-                }
-            } message: {
-                Text("Only orders on the \(filter.rawValue) tab are removed. This can't be undone.")
             }
             .overlay {
                 if readingTicket {
